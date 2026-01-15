@@ -1,0 +1,9 @@
+.env
+*.db
+__pycache__/
+.pytest_cache/
+mobile/build/
+mobile/.dart_tool/
+mobile/.flutter-plugins*
+mobile/android/key.properties
+*.jks

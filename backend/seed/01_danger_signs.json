@@ -1,0 +1,15 @@
+{
+  "slug": "general-danger-signs",
+  "title": "Recognising general danger signs in a sick child",
+  "language": "en",
+  "version": 1,
+  "lessons": [
+    {"title": "Why danger signs matter", "body": "A child with any general danger sign may be seriously ill and needs urgent referral, whatever else is wrong."},
+    {"title": "The four general danger signs", "body": "Ask and look for: not able to drink or breastfeed; vomits everything; has had convulsions; is lethargic or unconscious."},
+    {"title": "What to do", "body": "Give pre-referral treatment as your national protocol says, explain to the caregiver why the child must go today, and help arrange transport."}
+  ],
+  "quiz": [
+    {"q": "A 10-month-old vomits everything she is given. What do you do?", "options": ["Give ORS and review tomorrow", "Refer urgently to the health centre", "Counsel on home care"], "answer": 1},
+    {"q": "Which of these is a general danger sign?", "options": ["Runny nose", "Convulsions", "Mild cough"], "answer": 1}
+  ]
+}

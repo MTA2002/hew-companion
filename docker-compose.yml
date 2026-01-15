@@ -1,0 +1,29 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: hew
+      POSTGRES_USER: hew
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-hew-dev-password}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hew"]
+      interval: 5s
+      retries: 10
+  api:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql+psycopg://hew:${POSTGRES_PASSWORD:-hew-dev-password}@db:5432/hew
+      ADMIN_TOKEN: ${ADMIN_TOKEN:-change-me}
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-gpt-4o-mini}
+      DHIS2_BASE_URL: ${DHIS2_BASE_URL:-}
+      DHIS2_USERNAME: ${DHIS2_USERNAME:-}
+      DHIS2_PASSWORD: ${DHIS2_PASSWORD:-}
+    depends_on:
+      db: {condition: service_healthy}
+    ports: ["8000:8000"]
+    restart: unless-stopped
+volumes:
+  pgdata:
