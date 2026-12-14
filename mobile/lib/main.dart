@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'data/api_client.dart';
+import 'data/bundled_lessons.dart';
 import 'data/local_db.dart';
 import 'data/sync_service.dart';
 import 'ui/assess_screen.dart';
@@ -12,6 +13,7 @@ import 'ui/visits_screen.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final db = await LocalDb.open();
+  await loadBundledLessons(db);
   final prefs = await SharedPreferences.getInstance();
   runApp(HewCompanionApp(services: AppServices(db, prefs)));
 }

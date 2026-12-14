@@ -1,0 +1,14 @@
+{
+  "slug": "counting-breaths",
+  "title": "Counting breaths and identifying fast breathing",
+  "language": "en",
+  "version": 1,
+  "lessons": [
+    {"title": "Count for a full minute", "body": "Count breaths for one full minute while the child is calm. Use the timer in the app."},
+    {"title": "Cut-offs", "body": "Fast breathing is 50 breaths or more per minute for a child aged 2-11 months, and 40 or more for a child aged 12-59 months."}
+  ],
+  "quiz": [
+    {"q": "A 2-year-old with cough breathes 44 times per minute. Is this fast breathing?", "options": ["Yes", "No"], "answer": 0},
+    {"q": "A 6-month-old with cough breathes 46 times per minute. Is this fast breathing?", "options": ["Yes", "No"], "answer": 1}
+  ]
+}

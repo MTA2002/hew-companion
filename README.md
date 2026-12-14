@@ -6,6 +6,12 @@ A HEW assesses a sick child (2-59 months) on an Android phone with **no connecti
 
 > **Portfolio project, not for clinical use.** Rules are simplified from public WHO IMCI material. A real deployment must use the Ministry of Health's approved iCCM chart booklet and go through clinical validation.
 
+## Try the app
+
+On an Android phone, download [hew-companion.apk](https://github.com/MTA2002/hew-companion/releases/latest/download/hew-companion.apk), open it and allow installation from your browser. Assessment, saved visits and lessons work offline. Syncing and caregiver explanations need the backend (below).
+
+The link works once a build has been published with `bash mobile/tool/publish_apk.sh` (needs Flutter, the Android SDK and the GitHub CLI).
+
 ## Architecture
 
 ```
