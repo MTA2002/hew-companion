@@ -36,7 +36,7 @@ def push(body: PushIn, hew: HealthWorker = Depends(current_hew), db: Session = D
         visit.age_months, visit.sex = v.age_months, v.sex
         visit.findings = v.findings.model_dump()
         visit.classification, visit.urgency = result.classification, result.urgency
-        visit.recorded_at, visit.client_updated_at = v.recorded_at, v.client_updated_at
+        visit.recorded_at, visit.client_updated_at = as_utc(v.recorded_at), as_utc(v.client_updated_at)
         visit.server_updated_at = utcnow()
         db.add(visit)
         db.flush()  # make it visible to duplicates later in the same batch
@@ -45,7 +45,7 @@ def push(body: PushIn, hew: HealthWorker = Depends(current_hew), db: Session = D
         if db.scalar(select(QuizAttempt).where(QuizAttempt.client_uuid == q.client_uuid)):
             accepted.append(q.client_uuid)  # already stored: acknowledge so the device clears it
             continue
-        db.add(QuizAttempt(hew_id=hew.id, **q.model_dump()))
+        db.add(QuizAttempt(hew_id=hew.id, **{**q.model_dump(), "completed_at": as_utc(q.completed_at)}))
         db.flush()
         accepted.append(q.client_uuid)
     db.commit()

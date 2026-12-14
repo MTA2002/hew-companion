@@ -112,10 +112,15 @@ class _ModuleScreenState extends State<ModuleScreen> {
             : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text('Lesson ${_page + 1} of ${_lessons.length}'),
                 const SizedBox(height: 8),
-                Text(_lessons[_page]['title'] as String, style: Theme.of(context).textTheme.headlineSmall),
-                const SizedBox(height: 12),
-                Text(_lessons[_page]['body'] as String, style: const TextStyle(fontSize: 18)),
-                const Spacer(),
+                Expanded(
+                  child: SingleChildScrollView(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(_lessons[_page]['title'] as String, style: Theme.of(context).textTheme.headlineSmall),
+                      const SizedBox(height: 12),
+                      Text(_lessons[_page]['body'] as String, style: const TextStyle(fontSize: 18)),
+                    ]),
+                  ),
+                ),
                 FilledButton(
                   onPressed: () => setState(() => _page++),
                   child: Text(_page == _lessons.length - 1 ? 'Start quiz' : 'Next'),

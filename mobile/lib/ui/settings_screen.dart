@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../data/sync_service.dart';
 import '../main.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -23,8 +24,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _save() async {
+    final url = _url.text.trim();
+    final uri = Uri.tryParse(url);
+    if (url.isNotEmpty && (uri == null || !(uri.isScheme('http') || uri.isScheme('https')) || uri.host.isEmpty)) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Server URL must start with https://')));
+      return;
+    }
     final p = widget.services.prefs;
-    await p.setString('server_url', _url.text.trim());
+    // A different server or account must send all its lessons again, not just recent changes.
+    if (url != widget.services.serverUrl || _token.text.trim() != widget.services.deviceToken) {
+      await p.remove(SyncService.lastSyncKey);
+    }
+    await p.setString('server_url', url);
     await p.setString('device_token', _token.text.trim());
     await p.setString('language', _lang);
     if (!mounted) return;

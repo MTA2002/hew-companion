@@ -18,7 +18,7 @@ class AssessScreen extends StatefulWidget {
 }
 
 class _AssessScreenState extends State<AssessScreen> {
-  final _f = Findings();
+  Findings _f = Findings();
   final _age = TextEditingController();
   final _rr = TextEditingController();
   final _muac = TextEditingController();
@@ -78,6 +78,18 @@ class _AssessScreenState extends State<AssessScreen> {
         _explanation = null;
       });
 
+  /// Clears everything so one child's findings are never carried over to the next.
+  void _reset() => setState(() {
+        _f = Findings();
+        _age.clear();
+        _rr.clear();
+        _muac.clear();
+        _sex = 'F';
+        _result = null;
+        _explanation = null;
+        _saved = false;
+      });
+
   Future<void> _save() async {
     final r = _result;
     if (r == null) return;
@@ -97,13 +109,17 @@ class _AssessScreenState extends State<AssessScreen> {
 
   Future<void> _explain() async {
     final api = widget.services.api;
-    if (api == null || _result == null) return;
+    final asked = _result;
+    if (api == null || asked == null) return;
     setState(() => _loadingExplanation = true);
     try {
       final res = await api.assess(_resultAge!, _f.toJson(), widget.services.language);
-      if (mounted) setState(() => _explanation = res['explanation'] as String);
+      // Drop the answer if the form changed while we were waiting.
+      if (mounted && identical(_result, asked)) setState(() => _explanation = res['explanation'] as String);
     } catch (_) {
-      if (mounted) setState(() => _explanation = 'No connection. Use the steps above; explanation will be available online.');
+      if (mounted && identical(_result, asked)) {
+        setState(() => _explanation = 'No explanation available right now. Use the steps above.');
+      }
     } finally {
       if (mounted) setState(() => _loadingExplanation = false);
     }
@@ -164,7 +180,7 @@ class _AssessScreenState extends State<AssessScreen> {
         title: const Text('Days of diarrhoea'),
         trailing: DropdownButton<int>(
           value: _f.diarrhoeaDays,
-          items: [for (final d in [0, 1, 2, 3, 5, 7, 14, 21]) DropdownMenuItem(value: d, child: Text('$d'))],
+          items: [for (var d = 0; d <= 30; d++) DropdownMenuItem(value: d, child: Text('$d'))],
           onChanged: (v) => _changed(() => _f.diarrhoeaDays = v ?? 0),
         ),
       ),
@@ -174,7 +190,7 @@ class _AssessScreenState extends State<AssessScreen> {
           title: const Text('Days of fever'),
           trailing: DropdownButton<int>(
             value: _f.feverDays,
-            items: [for (final d in [0, 1, 2, 3, 5, 7, 10]) DropdownMenuItem(value: d, child: Text('$d'))],
+            items: [for (var d = 0; d <= 30; d++) DropdownMenuItem(value: d, child: Text('$d'))],
             onChanged: (v) => _changed(() => _f.feverDays = v ?? 0),
           ),
         ),
@@ -232,6 +248,7 @@ class _AssessScreenState extends State<AssessScreen> {
           ),
         ]),
         if (_explanation != null) Padding(padding: const EdgeInsets.only(top: 12), child: Text(_explanation!)),
+        TextButton.icon(onPressed: _reset, icon: const Icon(Icons.refresh), label: const Text('New assessment')),
         const SizedBox(height: 8),
         const Text('Decision support only. Follow the national iCCM protocol and refer when in doubt.',
             style: TextStyle(fontStyle: FontStyle.italic, fontSize: 12)),

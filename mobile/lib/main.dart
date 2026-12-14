@@ -44,8 +44,8 @@ class HewCompanionApp extends StatelessWidget {
         useMaterial3: true,
         // Large tap targets and text for outdoor use on low-end phones.
         visualDensity: VisualDensity.standard,
-        textTheme: Typography.material2021().black.apply(fontSizeFactor: 1.1),
       ),
+      builder: (context, child) => MediaQuery.withClampedTextScaling(minScaleFactor: 1.1, child: child!),
       home: HomeShell(services: services),
     );
   }
@@ -72,10 +72,20 @@ class _HomeShellState extends State<HomeShell> {
       SettingsScreen(services: s),
     ];
     return Scaffold(
-      body: SafeArea(child: pages[_tab]),
+      // The assessment stays alive off-screen so a half-filled form survives a tab change.
+      // The other tabs are rebuilt on each visit so they show fresh data.
+      body: SafeArea(
+        child: Stack(fit: StackFit.expand, children: [
+          Offstage(offstage: _tab != 0, child: pages[0]),
+          if (_tab != 0) pages[_tab],
+        ]),
+      ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _tab,
-        onDestinationSelected: (i) => setState(() => _tab = i),
+        onDestinationSelected: (i) {
+          FocusManager.instance.primaryFocus?.unfocus();
+          setState(() => _tab = i);
+        },
         destinations: const [
           NavigationDestination(icon: Icon(Icons.medical_services_outlined), label: 'Assess'),
           NavigationDestination(icon: Icon(Icons.sync), label: 'Visits'),

@@ -1,5 +1,7 @@
 import secrets
+from typing import Literal
 
+import httpx
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select
@@ -14,9 +16,9 @@ router = APIRouter(prefix="/admin", tags=["admin"], dependencies=[Depends(requir
 
 
 class HewIn(BaseModel):
-    name: str
+    name: str = Field(min_length=1, max_length=120)
     org_unit_uid: str = Field(min_length=11, max_length=11)
-    language: str = "am"
+    language: Literal["am", "om", "ti", "en"] = "am"
 
 
 @router.post("/health-workers")
@@ -50,3 +52,7 @@ def dhis2_export(period: str, dry_run: bool = True, preview_only: bool = False, 
         return {"payload": payload, "dhis2_response": dhis2.push(payload, dry_run=dry_run)}
     except RuntimeError as e:
         raise HTTPException(503, str(e)) from e
+    except httpx.HTTPStatusError as e:  # e.g. 409 with an import conflict report
+        raise HTTPException(502, f"DHIS2 returned {e.response.status_code}: {e.response.text[:2000]}") from e
+    except (httpx.HTTPError, ValueError) as e:  # unreachable, timed out, or not JSON
+        raise HTTPException(502, f"Could not get a valid response from DHIS2 ({type(e).__name__})") from e

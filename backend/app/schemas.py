@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 
 class Findings(BaseModel):
@@ -52,10 +52,16 @@ class VisitOut(VisitIn):
 
 class QuizAttemptIn(BaseModel):
     client_uuid: str = Field(min_length=36, max_length=36)
-    module_slug: str
-    score: int = Field(ge=0)
-    max_score: int = Field(gt=0)
+    module_slug: str = Field(min_length=1, max_length=64)
+    score: int = Field(ge=0, le=1000)
+    max_score: int = Field(gt=0, le=1000)
     completed_at: datetime
+
+    @model_validator(mode="after")
+    def score_within_max(self):
+        if self.score > self.max_score:
+            raise ValueError("score cannot exceed max_score")
+        return self
 
 
 class PushIn(BaseModel):

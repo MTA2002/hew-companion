@@ -3,6 +3,7 @@ import uuid
 from datetime import UTC, datetime, timedelta
 
 import httpx
+import pytest
 
 from app import dhis2, llm
 from app.triage import TriageResult
@@ -118,3 +119,39 @@ def test_new_module_version_is_pulled_again(client, hew_headers):
 def test_admin_requires_correct_token(client):
     r = client.get("/admin/training-progress", headers={"X-Admin-Token": "wrong"})
     assert r.status_code == 403
+
+
+@pytest.mark.parametrize("bad", [{"module_slug": "x" * 65}, {"score": 3}])
+def test_bad_quiz_attempt_is_rejected(client, hew_headers, bad):
+    q = {"client_uuid": str(uuid.uuid4()), "module_slug": "counting-breaths", "score": 1, "max_score": 2,
+         "completed_at": NOW.isoformat(), **bad}
+    assert client.post("/sync/push", json={"quiz_attempts": [q]}, headers=hew_headers).status_code == 422
+
+
+def test_over_long_worker_name_is_rejected(client):
+    r = client.post("/admin/health-workers", json={"name": "x" * 121, "org_unit_uid": "OrgUnit0001"},
+                    headers={"X-Admin-Token": "test-admin"})
+    assert r.status_code == 422
+
+
+BAD_REPLIES = [httpx.Response(409, json={"status": "WARNING"}), httpx.Response(200, text="<html>")]
+
+
+@pytest.mark.parametrize("response", BAD_REPLIES)
+def test_dhis2_failure_is_reported_as_bad_gateway(client, monkeypatch, response):
+    monkeypatch.setattr(dhis2, "settings", dataclasses.replace(dhis2.settings, dhis2_base_url="https://dhis2.example.org"))
+    real = httpx.Client
+    monkeypatch.setattr(dhis2.httpx, "Client",
+                        lambda **_: real(transport=httpx.MockTransport(lambda req: response)))
+    # TestClient subclasses the original httpx.Client, so only DHIS2 calls use the mock.
+    r = client.post("/admin/dhis2/export", params={"period": "202612"}, headers={"X-Admin-Token": "test-admin"})
+    assert r.status_code == 502
+
+
+@pytest.mark.parametrize("content", [None, 5])
+def test_llm_unusable_content_falls_back(monkeypatch, content):
+    monkeypatch.setattr(llm, "settings", dataclasses.replace(llm.settings, llm_base_url="https://llm.example.org/v1",
+                                                             llm_api_key="k"))
+    odd = httpx.Client(transport=httpx.MockTransport(
+        lambda req: httpx.Response(200, json={"choices": [{"message": {"content": content}}]})))
+    assert llm.explain(TriageResult("pneumonia", "yellow"), "am", client=odd)[1] == "template"

@@ -60,7 +60,7 @@ def explain(result: TriageResult, language: str = "en", client: httpx.Client | N
         resp.raise_for_status()
         text = resp.json()["choices"][0]["message"]["content"].strip()
         return (text, "llm") if text else (template_explanation(result), "template")
-    except (httpx.HTTPError, KeyError, IndexError, ValueError):
+    except (httpx.HTTPError, KeyError, IndexError, TypeError, AttributeError, ValueError):
         return template_explanation(result), "template"
     finally:
         if own_client:
